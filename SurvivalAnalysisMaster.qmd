@@ -1,0 +1,102 @@
+---
+title: "Immuno Therapy Survival Analysis"
+author: "Luís Romera"
+format: html
+editor: visual
+---
+
+## Importing the **survival dataframe**:
+
+```{r}
+
+library(magick)
+# accessing the data folder
+setwd(
+  "C:/Users/luisr/Documentos/Documents/Documentos - Copia/Mestrado/SurvivalAnalysis/SurvivalAnalysisMaster"
+  )
+
+# accessing the data
+
+dataSurv <- read.csv(
+  "SurvivalAnalysis.csv",
+  header = TRUE,
+  sep = ","
+  )
+
+head(
+  dataSurv
+)
+```
+
+## Preparing the **Survival *object***
+
+```{r}
+#| message: false
+#| warning: false
+##baixando e carregando o pacote "survival"
+
+library(
+  survival
+  )
+
+#Creating the survival object
+objSurv <- with(dataSurv, Surv(time, status))
+
+head(objSurv, 20)
+
+```
+
+## Fitting the **Kaplan Meier curve**
+
+```{r}
+#| message: false
+#| warning: false
+
+#Fitting the curve to all the groups together
+
+survCurve <- survfit(objSurv ~ 1, dataSurv)
+
+summary(survCurve)
+```
+
+## Plotting the **curve**
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-crop: true
+#| dev: png
+#calling the package "tidyverse" and "ggfortify"
+library(tidyverse)
+library(ggfortify)
+
+#plotting the Kaplan Meier curve
+autoplot(survCurve)
+```
+
+## Let's now fit the curve according to treatment groups
+
+```{r}
+trtCurv <- survfit(objSurv ~ group, data = dataSurv)
+
+summary(trtCurv)
+```
+
+## And now plot the curve
+
+```{r}
+#| fig-crop: false
+#| dev: png
+
+library(survminer)
+
+ggsurvplot(
+  trtCurv,
+  data = dataSurv,
+  pval = TRUE,
+  risk.table = FALSE,
+  conf.int = TRUE,
+  xlim = c(20, 30),
+  ylim = c(0.5, 1)
+  )
+```
